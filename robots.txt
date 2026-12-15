@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://vistritvistrit.github.io/sitemap.xml
