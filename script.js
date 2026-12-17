@@ -748,35 +748,28 @@ document.getElementById('export-json').addEventListener('click', () => {
 });
 
 async function initProfileData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  let data = null;
+  let localData = {};
+  try {
+    localData = JSON.parse(localStorage.getItem('vistrit_profile_v5') || '{}');
+  } catch (e) {}
 
-  if (saved) {
-    try { data = JSON.parse(saved); } catch (e) {}
+  if (localData.dob) {
+    dd.value = localData.dob.dd || '';
+    mm.value = localData.dob.mm || '';
+    yyyy.value = localData.dob.yyyy || '';
   }
-
-  applyDataToDOM(data || {});
-}
-
-  const localData = JSON.parse(localStorage.getItem('vistrit_profile_v5') || '{}');
-  const merged = Object.assign({}, repoData, localData);
-
-  if (merged.dob) {
-    dd.value = merged.dob.dd || '';
-    mm.value = merged.dob.mm || '';
-    yyyy.value = merged.dob.yyyy || '';
-  }
-  if (merged.location) locInput.value = merged.location;
-  if (merged.bio) bioInput.value = merged.bio;
-  applySpotifyUrl(merged.spotifyUrl || DEFAULT_SPOTIFY_URL);
-  if (merged.avatarDataUrl) applyAvatar(merged.avatarDataUrl);
-  if (merged.edithDataUrl) applyEdithImage(merged.edithDataUrl);
+  if (localData.location) locInput.value = localData.location;
+  if (localData.bio) bioInput.value = localData.bio;
+  applySpotifyUrl(localData.spotifyUrl || DEFAULT_SPOTIFY_URL);
+  if (localData.avatarDataUrl) applyAvatar(localData.avatarDataUrl);
+  if (localData.edithDataUrl) applyEdithImage(localData.edithDataUrl);
 
   charCount.textContent = bioInput.value.length + " chars";
   updateDOBStats();
 }
 
 initProfileData();
+
 
 document.getElementById('reset-btn').addEventListener('click', () => {
   playTone(300, 'sawtooth', 0.14, 150);
