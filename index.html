@@ -36,9 +36,10 @@
   <canvas id="bg-canvas"></canvas>
 
   <!-- Optional Audio Assets (falls back to Web Audio Synth automatically if missing) -->
-  <audio id="sfx-click" src="click.mp3" preload="auto"></audio>
-  <audio id="sfx-doom" src="doom.mp3" preload="auto"></audio>
-  <audio id="sfx-dialogue" src="dialogue.mp3" preload="auto"></audio>
+<audio id="sfx-click" preload="none"></audio>
+<audio id="sfx-doom" preload="none"></audio>
+<audio id="sfx-dialogue" preload="none"></audio>
+<audio id="sfx-cook" preload="none"></audio>
 
   <main class="perspective-stage">
     <section class="profile-card" id="card">
@@ -97,17 +98,16 @@
           <span>🎵 AUDIO FEED // SPOTIFY EMBED</span>
           <button class="clear-embed-btn" id="clear-spotify-embed" title="Hide player">✕</button>
         </div>
-        <iframe
-          id="spotify-iframe"
-          src="https://spotify.com"
-          style="border-radius: 12px;"
-          width="100%"
-          height="152"
-          frameborder="0"
-          allowfullscreen=""
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy">
-        </iframe>
+ <iframe
+  id="spotify-iframe"
+  style="border-radius: 12px; border: 0;"
+  width="100%"
+  height="152"
+  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+  loading="lazy"
+  title="Spotify Player">
+</iframe>
+
       </div>
 
       <!-- MCU TRANSMISSION DIALOGUE -->

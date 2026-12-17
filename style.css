@@ -817,3 +817,40 @@ body.zerog-on #antigrav-btn {
   box-shadow: 0 0 24px #39ff14;
 }
 
+/* TEMPORAL OVERLOAD ("COOKED" STATE) */
+body.temporal-cooked {
+  animation: cookedHueSpin 1.4s linear infinite, screenShake 0.14s infinite;
+}
+body.temporal-cooked .profile-card {
+  box-shadow: 0 0 70px #ff003c, inset 0 0 45px #39ff14;
+  border-color: #ff003c;
+}
+@keyframes cookedHueSpin {
+  0%   { filter: hue-rotate(0deg) contrast(1.25) saturate(1.6); }
+  50%  { filter: hue-rotate(180deg) contrast(1.5) saturate(2.2); }
+  100% { filter: hue-rotate(360deg) contrast(1.25) saturate(1.6); }
+}
+
+/* Y2K38 UNIX EPOCH OVERFLOW */
+body.y2k38-overflow {
+  animation: y2k38Warp 0.45s cubic-bezier(0.25, 1, 0.5, 1) infinite, screenShake 0.08s infinite;
+  filter: invert(1) hue-rotate(90deg) contrast(1.8);
+}
+body.y2k38-overflow .profile-card {
+  transform-style: preserve-3d;
+  animation: cardFlipGlitch 1.2s ease-in-out infinite alternate;
+  border-color: #00f0ff;
+  box-shadow: 0 0 80px #00f0ff, inset 0 0 50px #ff003c;
+}
+@keyframes y2k38Warp {
+  0%, 100% { transform: skewX(0deg) scale(1); }
+  25%      { transform: skewX(-14deg) scale(1.03); }
+  50%      { transform: skewX(16deg) scale(0.96); }
+  75%      { transform: skewX(-8deg) scale(1.02); }
+}
+@keyframes cardFlipGlitch {
+  0%   { transform: perspective(900px) rotateY(-12deg) rotateX(6deg); }
+  50%  { transform: perspective(900px) rotateY(14deg) rotateX(-8deg); }
+  100% { transform: perspective(900px) rotateY(-6deg) rotateX(4deg); }
+}
+

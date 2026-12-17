@@ -7,20 +7,37 @@ let sfxEnabled = true;
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
 
+const audioCache = {};
+
 function playAudioFile(elementId, fallbackFn) {
   if (!sfxEnabled) return;
   const audioEl = document.getElementById(elementId);
+  const files = {
+    'sfx-click': 'click.mp3',
+    'sfx-doom': 'doom.mp3',
+    'sfx-dialogue': 'dialogue.mp3',
+    'sfx-cook': 'cook.mp3'
+  };
+  const file = files[elementId];
 
-  if (audioEl && audioEl.readyState >= 2) {
+  if (file && audioEl) {
+    audioEl.onerror = () => {
+      if (fallbackFn) fallbackFn();
+    };
+    if (!audioEl.getAttribute('src')) {
+      audioEl.setAttribute('src', file);
+    }
     audioEl.currentTime = 0;
     audioEl.volume = 0.75;
     audioEl.play().catch(() => {
       if (fallbackFn) fallbackFn();
     });
-  } else if (fallbackFn) {
-    fallbackFn();
+    return;
   }
+
+  if (fallbackFn) fallbackFn();
 }
+
 
 function playSynth(freq = 520, type = 'sine', duration = 0.12, slideTo = null, vol = 0.22) {
   if (!sfxEnabled) return;
@@ -169,9 +186,13 @@ const mcuQuotes = [
     source: "AUNT MAY // SPIDER-MAN: NO WAY HOME",
     text: "\"With great power, there must also come great responsibility.\""
   },
-  {
+   {
     source: "TONY STARK // AVENGERS: ENDGAME",
     text: "\"Part of the journey is the end. Everything's gonna work out exactly the way it's supposed to.\""
+  },
+  {
+    source: "BANTU // ALA VAIKUNTHAPURRAMULOO",
+    text: "\"If I tell the truth, I will be afraid only for that moment. But if I lie, I'll be afraid all the time.\""
   }
 ];
 
@@ -403,43 +424,253 @@ function getZodiac(day, month) {
   return day <= signs[month - 1][1] ? signs[month - 1][0] : signs[month][0];
 }
 
-function updateDOBStats() {
-  const d = parseInt(dd.value, 10);
-  const m = parseInt(mm.value, 10);
-  const y = parseInt(yyyy.value, 10);
-  saveState();
+let lastCookedKey = "";
 
-  if (d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1900 && y <= 2038) {
-    const birth = new Date(y, m - 1, d);
-    const isValidDate = birth.getFullYear() === y && birth.getMonth() === (m - 1) && birth.getDate() === d;
-    const now = new Date();
-    if (isValidDate) {
-      let age = now.getFullYear() - birth.getFullYear();
-      const hasHadBirthday =
-        now.getMonth() > birth.getMonth() ||
-        (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
-      if (!hasHadBirthday) age--;
+function triggerTemporalCook(year) {
+  playAudioFile('sfx-cook', () => {
+    playSynth(110, 'sawtooth', 0.9, 880, 0.35);
+    setTimeout(() => playSynth(880, 'square', 0.9, 65, 0.35), 250);
+    setTimeout(() => playSynth(140, 'sawtooth', 1.2, 40, 0.4), 600);
+  });
 
-      const nextBday = new Date(now.getFullYear() + (hasHadBirthday ? 1 : 0), m - 1, d);
-      const daysLeft = Math.ceil((nextBday - now) / (1000 * 60 * 60 * 24));
+  document.body.classList.add('temporal-cooked');
+  triggerGlitchBurst(5000);
+  triggerDoomNameGlitch();
+  triggerCodeRain();
+  if (!zeroGOn && antiGravBtn) antiGravBtn.click();
 
-      zodiacBadge.textContent = getZodiac(d, m);
-      ageReadout.innerHTML = 'Age: <strong style="color:var(--accent-cyan)">' + age + ' yrs</strong> • Next b-day in <strong style="color:var(--accent-magenta)">' + daysLeft + 'd</strong>';
-      return;
-    }
+  subtitleEl.textContent = "🔥 CRITICAL ANOMALY // JAN " + year + " BREACH";
+  subtitleEl.style.color = "#ff003c";
+
+  let spins = 0;
+  const chaosSpin = setInterval(() => {
+    themeBtn.click();
+    spawnShockwave(
+      Math.random() * window.innerWidth,
+      Math.random() * window.innerHeight,
+      spins % 2 === 0 ? '#ff003c' : '#39ff14'
+    );
+    if (++spins >= 10) clearInterval(chaosSpin);
+  }, 180);
+
+  setTimeout(() => {
+    document.body.classList.remove('temporal-cooked');
+    if (zeroGOn && antiGravBtn) antiGravBtn.click();
+    subtitleEl.textContent = originalSub;
+    subtitleEl.style.color = "";
+  }, 5000);
+}
+
+function triggerY2K38Overflow() {
+  [980, 740, 520, 310, 140, 55].forEach((freq, i) => {
+    setTimeout(() => playSynth(freq, 'sawtooth', 0.35, freq * 0.4, 0.35), i * 160);
+  });
+
+  document.body.classList.add('y2k38-overflow');
+  triggerGlitchBurst(5500);
+  triggerDoomNameGlitch();
+  triggerCodeRain();
+  if (!zeroGOn && antiGravBtn) antiGravBtn.click();
+
+  zodiacBadge.textContent = "0x7FFFFFFF";
+  subtitleEl.textContent = "⚠️ ERR_INT32_OVERFLOW // 03:14:07 UTC";
+  subtitleEl.style.color = "#00f0ff";
+
+  const binaryChars = "01011001 00110010 01001011 00110011 00111000";
+  let tick = 0;
+  const overflowLoop = setInterval(() => {
+    tick++;
+    const hexStamp = (2147483647 - tick * 14928371).toString(16).toUpperCase();
+    ageReadout.innerHTML =
+      `<span style="color:#00f0ff;font-family:monospace">0x${hexStamp} :: ${binaryChars.slice(0, (tick % 30) + 10)}</span>`;
+    spawnShockwave(
+      Math.random() * window.innerWidth,
+      Math.random() * window.innerHeight,
+      tick % 2 === 0 ? '#00f0ff' : '#ff003c'
+    );
+    if (tick === 12) yyyy.value = "-1901";
+    if (tick >= 24) clearInterval(overflowLoop);
+  }, 200);
+
+  setTimeout(() => {
+    document.body.classList.remove('y2k38-overflow');
+    if (zeroGOn && antiGravBtn) antiGravBtn.click();
+    yyyy.value = "2038";
+    subtitleEl.textContent = originalSub;
+    subtitleEl.style.color = "";
+    validateAndSyncDOB(false);
+  }, 5200);
+}
+
+function validateAndSyncDOB(shouldSave = true) {
+  const rawD = dd.value.trim();
+  const rawM = mm.value.trim();
+  const rawY = yyyy.value.trim();
+
+  if (shouldSave) saveState();
+
+  if (!rawD || !rawM || !rawY) {
+    lastCookedKey = "";
+    zodiacBadge.textContent = "";
+    ageReadout.textContent = "Enter DD / MM / YYYY for live stats";
+    return;
   }
-  zodiacBadge.textContent = "";
-  ageReadout.textContent = "Enter DD / MM / YYYY for live stats";
+
+  const d = parseInt(rawD, 10);
+  const m = parseInt(rawM, 10);
+  const y = parseInt(rawY, 10);
+  const now = new Date();
+  const currentYear = now.getFullYear();
+
+  if (m < 1 || m > 12) {
+    zodiacBadge.textContent = "INVALID";
+    ageReadout.innerHTML = '<span style="color:#ff003c">Month must be 01 – 12</span>';
+    return;
+  }
+
+  if (d < 1 || d > 31) {
+    zodiacBadge.textContent = "INVALID";
+    ageReadout.innerHTML = '<span style="color:#ff003c">Day must be 01 – 31</span>';
+    return;
+  }
+
+  if (rawY.length < 4 || y < 1) {
+    zodiacBadge.textContent = "";
+    ageReadout.textContent = "Finish entering 4-digit year...";
+    return;
+  }
+
+  const birth = new Date(y, m - 1, d);
+  birth.setFullYear(y);
+  const isValidCalendarDate =
+    birth.getFullYear() === y &&
+    birth.getMonth() === m - 1 &&
+    birth.getDate() === d;
+
+  if (!isValidCalendarDate) {
+    const maxDays = new Date(y, m, 0).getDate();
+    zodiacBadge.textContent = "INVALID";
+    ageReadout.innerHTML = `<span style="color:#ff003c">Month ${String(m).padStart(2, '0')} in ${y} only has ${maxDays} days</span>`;
+    return;
+  }
+
+  zodiacBadge.textContent = getZodiac(d, m);
+
+  if (birth > now) {
+    const yearsAhead = y - currentYear;
+    ageReadout.innerHTML =
+      'Status: <strong style="color:var(--accent-cyan)">Time Traveler</strong> • Arrives in <strong style="color:var(--accent-magenta)">' + yearsAhead + ' yrs</strong>';
+  } else {
+    let age = currentYear - birth.getFullYear();
+    const hasHadBirthday =
+      now.getMonth() > birth.getMonth() ||
+      (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
+    if (!hasHadBirthday) age--;
+
+    const nextBday = new Date(currentYear + (hasHadBirthday ? 1 : 0), m - 1, d);
+    const daysLeft = Math.max(0, Math.ceil((nextBday - now) / (1000 * 60 * 60 * 24)));
+
+    ageReadout.innerHTML =
+      'Age: <strong style="color:var(--accent-cyan)">' + age +
+      ' yrs</strong> • Next b-day in <strong style="color:var(--accent-magenta)">' + daysLeft + 'd</strong>';
+  }
+
+  const dateKey = `${d}-${m}-${y}`;
+  if (d === 19 && m === 1 && y === 2038) {
+    if (lastCookedKey !== dateKey) {
+      lastCookedKey = dateKey;
+      triggerY2K38Overflow();
+    }
+  } else if (m === 1 && d >= 5 && d <= 15 && (y === 2009 || y === 2020)) {
+    if (lastCookedKey !== dateKey) {
+      lastCookedKey = dateKey;
+      triggerTemporalCook(y);
+    }
+  } else {
+    lastCookedKey = "";
+  }
+}
+
+function updateDOBStats() {
+  validateAndSyncDOB(false);
 }
 
 [dd, mm, yyyy].forEach((input, idx, arr) => {
+  input.addEventListener('focus', () => input.select());
+
   input.addEventListener('input', () => {
     playTone(600 + idx * 90, 'sine', 0.04);
-    input.value = input.value.replace(/\D/g, '');
-    if (input.value.length === input.maxLength && idx < arr.length - 1) {
-      arr[idx + 1].focus();
+    let val = input.value.replace(/\D/g, '');
+
+    if (input === dd) {
+      if (val.length >= 2) {
+        const twoDigit = parseInt(val.slice(0, 2), 10);
+        if (twoDigit > 31) {
+          input.value = '0' + val[0];
+          mm.focus();
+          mm.value = val[1];
+          mm.dispatchEvent(new Event('input'));
+          return;
+        }
+        input.value = val.slice(0, 2);
+        mm.focus();
+      } else {
+        input.value = val;
+        if (val.length === 1 && parseInt(val, 10) >= 4) {
+          input.value = '0' + val;
+          mm.focus();
+        }
+      }
+    } else if (input === mm) {
+      if (val.length >= 2) {
+        const twoDigit = parseInt(val.slice(0, 2), 10);
+        if (twoDigit > 12) {
+          input.value = '0' + val[0];
+          yyyy.focus();
+          yyyy.value = val[1];
+          yyyy.dispatchEvent(new Event('input'));
+          return;
+        }
+        input.value = val.slice(0, 2);
+        yyyy.focus();
+      } else {
+        input.value = val;
+        if (val.length === 1 && parseInt(val, 10) >= 2) {
+          input.value = '0' + val;
+          yyyy.focus();
+        }
+      }
+    } else {
+      input.value = val.slice(0, 4);
     }
-    updateDOBStats();
+
+    validateAndSyncDOB(true);
+  });
+
+  input.addEventListener('blur', () => {
+    if ((input === dd || input === mm) && input.value.length === 1) {
+      input.value = input.value === '0' ? '01' : '0' + input.value;
+      validateAndSyncDOB(true);
+    }
+  });
+
+  input.addEventListener('keydown', (e) => {
+    const advanceKeys = [' ', '/', '-', '.', 'Enter', 'ArrowRight'];
+    if (e.key === 'Backspace' && input.value.length === 0 && idx > 0) {
+      arr[idx - 1].focus();
+    } else if (advanceKeys.includes(e.key) && idx < arr.length - 1) {
+      if (e.key === 'ArrowRight' && input.selectionStart !== input.value.length) return;
+      if (input.value.length === 0) return;
+      e.preventDefault();
+      if ((input === dd || input === mm) && input.value.length === 1) {
+        input.value = input.value === '0' ? '01' : '0' + input.value;
+        validateAndSyncDOB(true);
+      }
+      arr[idx + 1].focus();
+    } else if (e.key === 'ArrowLeft' && idx > 0 && input.selectionStart === 0) {
+      e.preventDefault();
+      arr[idx - 1].focus();
+    }
   });
 });
 
