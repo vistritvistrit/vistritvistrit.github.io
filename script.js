@@ -748,11 +748,15 @@ document.getElementById('export-json').addEventListener('click', () => {
 });
 
 async function initProfileData() {
-  let repoData = {};
-  try {
-    const res = await fetch('profile.json');
-    if (res.ok) repoData = await res.json();
-  } catch (e) {}
+  const saved = localStorage.getItem(STORAGE_KEY);
+  let data = null;
+
+  if (saved) {
+    try { data = JSON.parse(saved); } catch (e) {}
+  }
+
+  applyDataToDOM(data || {});
+}
 
   const localData = JSON.parse(localStorage.getItem('vistrit_profile_v5') || '{}');
   const merged = Object.assign({}, repoData, localData);
