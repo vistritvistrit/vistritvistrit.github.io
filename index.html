@@ -11,22 +11,25 @@
   <meta name="keywords" content="Vistrit Diwan, Stark Industries HUD, interactive profile, E.D.I.T.H., portfolio, web HUD" />
   <meta name="author" content="Vistrit Diwan" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://github.io" />
+  <link rel="canonical" href="https://vistritvistrit.github.io" />
 
   <!-- Open Graph / WhatsApp / LinkedIn / Discord Previews -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://github.io" />
+  <meta property="og:url" content="https://vistritvistrit.github.io" />
   <meta property="og:title" content="Vistrit Diwan // Interactive Profile" />
   <meta property="og:description" content="Stark Industries & E.D.I.T.H. themed interactive personal HUD profile with live stats and Spotify integration." />
-  <meta property="og:image" content="https://github.io" />
+  <meta property="og:image" content="https://vistritvistrit.github.io" />
 
   <!-- Twitter / X Card Previews -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://github.io" />
+  <meta name="twitter:url" content="https://vistritvistrit.github.io" />
   <meta name="twitter:title" content="Vistrit Diwan // Interactive Profile" />
   <meta name="twitter:description" content="Stark Industries & E.D.I.T.H. themed interactive personal HUD profile with live stats and Spotify integration." />
-  <meta name="twitter:image" content="https://github.io" />
+  <meta name="twitter:image" content="https://vistritvistrit.github.io" />
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -59,16 +62,17 @@
         </div>
       </header>
 
-      <!-- HERO IDENTITY -->
-      
-        <div class="avatar-ring" id="avatar-dropzone" title="Click or drag & drop avatar">
-          <div class="avatar-inner">
-            <img id="avatar-img" src="avatar.png" alt="Vistrit Diwan Avatar" />
-            <div id="avatar-placeholder">DROP<br>AVATAR</div>
-            <div class="avatar-overlay">OVERRIDE</div>
-          </div>
-          <input type="file" id="avatar-input" accept="image/*" hidden />
-        </div>
+   <!-- HERO IDENTITY -->
+<div class="identity-row">
+<div class="avatar-ring" id="avatar-dropzone" title="Click or drop image to set profile avatar">
+  <div class="avatar-inner">
+    <img id="avatar-img" src="avatar.png" alt="Vistrit Diwan Avatar">
+    <span id="avatar-placeholder">DROP<br>AVATAR</span>
+    <div class="avatar-overlay">OVERRIDE</div>
+  </div>
+  <input type="file" id="avatar-input" accept="image/*" hidden>
+</div>
+
 
         <div class="hero-details">
           <h1 class="hero-name" id="scramble-name" title="Click for 2038 Multiverse Glitch">Vistrit Diwan</h1>

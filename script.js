@@ -171,6 +171,10 @@ const mcuQuotes = [
     text: "\"If DNA is mutating, it would be enormously dangerous.\""
   },
   {
+    source: "VICTOR VON DOOM // AVENGERS: DOOMSDAY",
+    text: "\"Are you satiated, mutant?\""
+  },
+  {
     source: "STEVE ROGERS // AVENGERS: ENDGAME",
     text: "\"Six stones, three teams, one shot. One round trip each, no mistakes, no do-overs. This is the fight of our lives and we're gonna win. Whatever it takes. Good luck.\""
   },
@@ -193,6 +197,14 @@ const mcuQuotes = [
   {
     source: "BANTU // ALA VAIKUNTHAPURRAMULOO",
     text: "\"If I tell the truth, I will be afraid only for that moment. But if I lie, I'll be afraid all the time.\""
+  },
+{
+    source: "THOR // AVENGERS: DOOMSDAY",
+    text: "\"I'm not even surprised that Loki is alive. I'm surprised he has a job.\""
+  },
+  {
+    source: "VICTOR VON DOOM // AVENGERS: DOOMSDAY",
+    text: "\"You knew one Stark, but Doom has buried thousands.\""
   }
 ];
 
@@ -212,7 +224,8 @@ document.getElementById('hmm-btn').addEventListener('click', (e) => {
     playAudioFile('sfx-dialogue', () => playSynth(440, 'triangle', 0.14, 880, 0.25));
   }
 
-  spawnShockwave(e.clientX, e.clientY, '#00f0ff');
+const isBattleworld = document.body.classList.contains('battleworld-active');
+  spawnShockwave(e.clientX, e.clientY, isBattleworld ? '#d4af37' : '#00f0ff');
   hmmDisplay.style.transform = 'scale(1.03)';
   setTimeout(() => (hmmDisplay.style.transform = 'scale(1)'), 150);
 });
@@ -246,12 +259,19 @@ const edithImg = document.getElementById('edith-img');
 const edithPlaceholder = document.getElementById('edith-placeholder');
 let currentEdithDataUrl = "";
 
+const AVATAR_FALLBACK_IMG = "https://m.media-amazon.com/images/I/81zVktnOUwL.jpg";
+
 function bindDefaultImageFallback(imgEl, placeholderEl) {
   const show = () => {
     imgEl.style.display = 'block';
     placeholderEl.style.display = 'none';
   };
   const hide = () => {
+    if (imgEl === avatarImg && !imgEl.dataset.triedFallback) {
+      imgEl.dataset.triedFallback = "1";
+      imgEl.src = AVATAR_FALLBACK_IMG;
+      return;
+    }
     imgEl.style.display = 'none';
     placeholderEl.style.display = 'block';
   };
@@ -267,6 +287,7 @@ function bindDefaultImageFallback(imgEl, placeholderEl) {
     }
   }
 }
+
 
 bindDefaultImageFallback(avatarImg, avatarPlaceholder);
 bindDefaultImageFallback(edithImg, edithPlaceholder);
@@ -710,7 +731,15 @@ function saveState() {
   saveToast.timer = setTimeout(() => saveToast.classList.remove('visible'), 1500);
 }
 
-locInput.addEventListener('input', saveState);
+locInput.addEventListener('input', () => {
+  const normalized = locInput.value.trim().toLowerCase();
+  if (normalized === 'battleworld' && battleworldThemeIndex !== -1 && themeIdx !== battleworldThemeIndex) {
+    applyThemeByIndex(battleworldThemeIndex);
+    spawnShockwave(window.innerWidth / 2, window.innerHeight / 2, '#d4af37');
+  }
+  saveState();
+});
+
 bioInput.addEventListener('input', saveState);
 
 function triggerDownload(filename, content, mimeType) {
@@ -779,6 +808,7 @@ document.getElementById('reset-btn').addEventListener('click', () => {
 
   currentAvatarDataUrl = "";
   currentEdithDataUrl = "";
+  delete avatarImg.dataset.triedFallback;
   avatarImg.src = "avatar.png";
   edithImg.src = "edith.png";
 
@@ -795,24 +825,48 @@ const themes = [
   { label: "Deadpool Merc", cyan: '#ff1e42', magenta: '#f8fafc', violet: '#991b1b', bg: '#110407', card: 'rgba(28, 8, 12, 0.82)' },
   { label: "Quantum Realm", cyan: '#c084fc', magenta: '#f472b6', violet: '#7e22ce', bg: '#0b0416', card: 'rgba(22, 10, 42, 0.80)' },
   { label: "Solar Flare", cyan: '#fb923c', magenta: '#facc15', violet: '#ea580c', bg: '#120802', card: 'rgba(32, 16, 6, 0.80)' },
-  { label: "Symbiote Void", cyan: '#e2e8f0', magenta: '#64748b', violet: '#334155', bg: '#030303', card: 'rgba(14, 14, 16, 0.86)' }
+  { label: "Symbiote Void", cyan: '#e2e8f0', magenta: '#64748b', violet: '#334155', bg: '#030303', card: 'rgba(14, 14, 16, 0.86)' },
+  { 
+    label: "Doomed TVA", 
+    cyan: '#10b981',    // Loki / Doom Temporal Emerald (Crisp Borders & Highlights)
+    magenta: '#9333ea', // Deep Cosmic Void Purple (Heavy Secondary Glow & Gradients)
+    violet: '#ff6b00',  // TVA Pruning Orange (Timeline Sparks & Shockwaves)
+    bg: '#0e051d',      // Rich Cosmic Purple Void Background
+    card: 'rgba(26, 10, 46, 0.88)' // Cosmic Purple-Tinted Glass Card
+  },
+  { label: "Battleworld", cyan: '#b5831d', magenta: '#1e293b', violet: '#64748b', bg: '#dde3ea', card: 'rgba(248, 250, 252, 0.94)' }
 ];
+
 let themeIdx = 0;
 const themeBtn = document.getElementById('theme-toggle');
 
-themeBtn.addEventListener('click', (e) => {
-  themeIdx = (themeIdx + 1) % themes.length;
+const battleworldThemeIndex = themes.findIndex((t) => t.label === "Battleworld");
+
+function applyThemeByIndex(index, clickEvent = null) {
+  themeIdx = ((index % themes.length) + themes.length) % themes.length;
   const t = themes[themeIdx];
+  const isBattleworld = t.label === "Battleworld";
+
+  document.body.classList.toggle('battleworld-active', isBattleworld);
   document.documentElement.style.setProperty('--accent-cyan', t.cyan);
   document.documentElement.style.setProperty('--accent-magenta', t.magenta);
   document.documentElement.style.setProperty('--accent-violet', t.violet);
   document.documentElement.style.setProperty('--bg-dark', t.bg);
   document.documentElement.style.setProperty('--card-bg', t.card);
-  document.documentElement.style.setProperty('--border-glow', t.cyan + "66");
+  document.documentElement.style.setProperty(
+    '--border-glow',
+    isBattleworld ? 'rgba(180, 134, 25, 0.9)' : t.cyan + "66"
+  );
 
   themeBtn.textContent = "Vibe: " + t.label;
   playTone(320 + themeIdx * 65, 'triangle', 0.14, 640 + themeIdx * 80, 0.24);
-  if (e && e.clientX) spawnShockwave(e.clientX, e.clientY, t.cyan);
+  if (clickEvent && clickEvent.clientX) {
+    spawnShockwave(clickEvent.clientX, clickEvent.clientY, isBattleworld ? '#d4af37' : t.cyan);
+  }
+}
+
+themeBtn.addEventListener('click', (e) => {
+  applyThemeByIndex(themeIdx + 1, e);
 });
 
 setInterval(() => {
@@ -859,7 +913,12 @@ function initCanvas() {
 function animateCanvas() {
   ctx.clearRect(0, 0, width, height);
   const isDoom = document.body.classList.contains('doom-glitch-active');
-  const accent = isDoom ? '#39ff14' : getComputedStyle(document.documentElement).getPropertyValue('--accent-cyan').trim();
+  const isBattleworld = document.body.classList.contains('battleworld-active');
+  const accent = isDoom
+    ? '#39ff14'
+    : isBattleworld
+      ? '#d4af37'
+      : getComputedStyle(document.documentElement).getPropertyValue('--accent-cyan').trim();
 
   for (let idx = shockwaves.length - 1; idx >= 0; idx--) {
     const sw = shockwaves[idx];
@@ -902,7 +961,9 @@ function animateCanvas() {
         ctx.lineTo(p2.x, p2.y);
         ctx.strokeStyle = isDoom
           ? "rgba(57, 255, 20, " + (0.28 * (1 - dist / 135)) + ")"
-          : "rgba(255, 255, 255, " + (0.15 * (1 - dist / 135)) + ")";
+          : isBattleworld
+            ? "rgba(212, 175, 55, " + (0.22 * (1 - dist / 135)) + ")"
+            : "rgba(255, 255, 255, " + (0.15 * (1 - dist / 135)) + ")";
         ctx.stroke();
       }
     }
@@ -1099,4 +1160,54 @@ if (shuffleSpotifyBtn) {
   });
 }
 
+const bwTextNodes = new Map();
+const bwObserver = new MutationObserver(() => {
+  if (!document.body.classList.contains('battleworld-active')) return;
+  const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement === nameEl && node.nodeValue.trim() === originalName) continue;
+    const next = node.nodeValue
+      .replace(/victor von doom/gi, 'GOD EMPEROR DOOM')
+      .replace(/god emperor doom\s*\/\/\s*2038/gi, 'TONY STARK // 1438');
+    if (next !== node.nodeValue) {
+      if (!bwTextNodes.has(node)) bwTextNodes.set(node, node.nodeValue);
+      node.nodeValue = next;
+    }
+  }
+});
 
+function syncBattleworldText() {
+  const active = document.body.classList.contains('battleworld-active');
+  if (active) {
+    bwObserver.observe(card, { subtree: true, characterData: true, childList: true });
+    bwObserver.takeRecords();
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement === nameEl && node.nodeValue.trim() === originalName) continue;
+      const next = node.nodeValue
+        .replace(/victor von doom/gi, 'GOD EMPEROR DOOM')
+        .replace(/god emperor doom\s*\/\/\s*2038/gi, 'TONY STARK // 1438');
+      if (next !== node.nodeValue) {
+        if (!bwTextNodes.has(node)) bwTextNodes.set(node, node.nodeValue);
+        node.nodeValue = next;
+      }
+    }
+  } else {
+    bwObserver.disconnect();
+    bwTextNodes.forEach((original, node) => { node.nodeValue = original; });
+    bwTextNodes.clear();
+  }
+}
+
+new MutationObserver(syncBattleworldText).observe(document.body, {
+  attributes: true,
+  attributeFilter: ['class']
+});
+syncBattleworldText();
+
+const avatarFallbackLink = document.getElementById("avatar-fallback-link");
+if (avatarFallbackLink) {
+  avatarFallbackLink.style.display = "none";
+}
